@@ -1,16 +1,25 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'app.dart';
+import 'core/auth.dart';
+import 'core/providers.dart';
+import 'core/settings.dart';
+import 'data/notifier.dart';
 
-void main() {
-  runApp(const MainApp());
-}
-
-class MainApp extends StatelessWidget {
-  const MainApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const MaterialApp(
-      home: Scaffold(body: Center(child: Text('Hello World!'))),
-    );
-  }
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final prefs = await SharedPreferences.getInstance();
+  final n = Notifier2();
+  try { await n.init(); } catch (_) {}
+  final auth = AuthService();
+  await auth.init();
+  runApp(ProviderScope(
+    overrides: [
+      prefsProvider.overrideWithValue(prefs),
+      authServiceProvider.overrideWithValue(auth),
+      notifierProvider.overrideWithValue(n),
+    ],
+    child: const MedSenseApp(),
+  ));
 }
