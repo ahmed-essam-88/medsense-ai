@@ -12,7 +12,7 @@ Future<void> main() async {
   final prefs = await SharedPreferences.getInstance();
   final n = Notifier2();
   try { await n.init(); } catch (_) {}
-  final auth = AuthService();
+  final auth = AuthService()..lang = prefs.getString('lang') ?? 'ar';
   await auth.init();
   runApp(ProviderScope(
     overrides: [

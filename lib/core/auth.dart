@@ -18,6 +18,8 @@ class AuthFailure implements Exception {
 /// Firebase email/password auth. Keys come from --dart-define (CI secrets).
 class AuthService {
   bool available = false;
+  String lang = 'ar';
+  Future<void> _lang() async { try { await fb.FirebaseAuth.instance.setLanguageCode(lang); } catch (_) {} }
 
   Future<void> init() async {
     const key = String.fromEnvironment('FB_API_KEY');
@@ -62,6 +64,7 @@ class AuthService {
 
   Future<void> signUp(String e, String p) async {
     try {
+      await _lang();
       final c = await _a.createUserWithEmailAndPassword(email: e.trim(), password: p);
       await c.user?.sendEmailVerification();
     } on fb.FirebaseAuthException catch (x) { _fail(x); }
@@ -70,12 +73,14 @@ class AuthService {
   Future<void> signOut() => _a.signOut();
 
   Future<void> sendReset(String e) async {
+    await _lang();
     try { await _a.sendPasswordResetEmail(email: e.trim()); } on fb.FirebaseAuthException catch (x) {
       if (x.code == 'invalid-email' || x.code == 'network-request-failed') _fail(x);
     }
   }
 
   Future<void> resendVerification() async {
+    await _lang();
     try { await _a.currentUser?.sendEmailVerification(); } on fb.FirebaseAuthException catch (x) { _fail(x); }
   }
 
