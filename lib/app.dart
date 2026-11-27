@@ -59,9 +59,8 @@ class _RootState extends ConsumerState<Root> {
     });
   }
 
-  Future<void> _ensureDb(AuthUser? u) async {
-    final uid = u?.uid;
-    if (uid == _dbUid) return;
+  Future<void> _ensureDb(String? uid) async {
+    if (uid == _dbUid && ref.read(dbProvider) != null) return;
     _dbUid = uid;
     final old = ref.read(dbProvider);
     if (uid == null) {
@@ -85,7 +84,11 @@ class _RootState extends ConsumerState<Root> {
     if (s.appLock && !_unlocked && u != null) {
       return LockScreen(onUnlocked: () => setState(() => _unlocked = true));
     }
-    _ensureDb(u);
+    final want = u?.uid ?? 'guest';
+    if (ref.watch(dbProvider) == null || _dbUid != want) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _ensureDb(want));
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
     return const HomeShell();
   }
 }
