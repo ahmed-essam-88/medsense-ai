@@ -302,6 +302,8 @@ class AboutScreen extends StatelessWidget {
         appBar: AppBar(title: Text(context.tr('About and limits', 'عن التطبيق وحدوده'))),
         body: ListView(padding: const EdgeInsets.all(16), children: [
           const Text('MedSense AI 0.1', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 4),
+          Text('${context.tr('Developer', 'المطوّر')}: احمد عصام محمد توفيق حسن'),
           const SizedBox(height: 8),
           const Disclaimer(),
           const SizedBox(height: 12),
