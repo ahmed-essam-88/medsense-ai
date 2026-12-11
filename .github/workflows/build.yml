@@ -31,7 +31,7 @@ jobs:
           FB_PROJECT_ID: ${{ secrets.FB_PROJECT_ID }}
           FB_SENDER_ID: ${{ secrets.FB_SENDER_ID }}
         run: |
-          flutter build apk --release --build-number ${{ github.run_number }} \
+          flutter build apk --release \
             --dart-define=FB_API_KEY="$FB_API_KEY" \
             --dart-define=FB_APP_ID="$FB_APP_ID" \
             --dart-define=FB_PROJECT_ID="$FB_PROJECT_ID" \
@@ -41,7 +41,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="v0.1.0-build${{ github.run_number }}"
+          TAG="v$(grep -m1 '^version:' pubspec.yaml | sed 's/version: //; s/+/\-build/')"
           cp build/app/outputs/flutter-apk/app-release.apk medsense-ai.apk
           gh release create "$TAG" medsense-ai.apk --title "MedSense AI $TAG" \
             --notes "MedSense AI release APK (install on Android). Educational health organizer. Not a medical device. Does not diagnose."
